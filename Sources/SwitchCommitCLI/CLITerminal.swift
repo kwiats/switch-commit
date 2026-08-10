@@ -50,7 +50,9 @@ enum CLITerminal {
         #elseif canImport(Darwin)
         fflush(Darwin.stdout)
         #elseif canImport(Glibc)
-        fflush(Glibc.stdout)
+        // `Glibc.stdout` is not concurrency-safe under Swift 6 strict checking;
+        // flush all open C streams instead, same as the Windows branch above.
+        _ = fflush(nil)
         #else
         try? FileHandle.standardOutput.synchronize()
         #endif
