@@ -8,6 +8,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  actions: write
 
 jobs:
   publish-release-channel:
@@ -118,6 +119,9 @@ jobs:
               --body "Automated Sparkle \`site/appcast.xml\`, \`site/version.txt\`, and landing changelog/CTA update for tag \`v${version}\`."
           fi
           gh pr merge --merge --auto "${branch}" || gh pr merge --merge "${branch}"
+          # A merge made with GITHUB_TOKEN doesn't fire the site/** push trigger on
+          # deploy-pages.yml (GitHub suppresses workflow triggers caused by the
+          # default token), so dispatch it explicitly; this needs actions:write above.
           gh workflow run "Deploy GitHub Pages" --repo "${GITHUB_REPOSITORY}" --ref "${default_branch}" \
             || echo "Warning: could not dispatch Pages deploy; run it manually if needed."
 
