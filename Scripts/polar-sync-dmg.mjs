@@ -54,8 +54,10 @@ export async function syncDmgToPolar({
     Accept: "application/json",
   };
 
+  // Polar rejects an explicit organization_id on this endpoint when the
+  // request is authenticated with an organization access token; the token
+  // already scopes the request, so omit it here.
   const createBody = {
-    organization_id: organizationId,
     name,
     mime_type: mimeType,
     size,
