@@ -499,7 +499,7 @@ git tag v0.2.0
 git push origin v0.2.0
 ```
 
-The tag workflow builds the DMG, creates a GitHub Release on `kwiats/switch-commit` from the matching `## [X.Y.Z]` section in root `CHANGELOG.md` (required), uploads that markdown as a Sparkle notes asset, regenerates `site/appcast.xml`, writes `site/version.txt`, and syncs `site/index.html` changelog (from `CHANGELOG.md`) + download CTA. Missing changelog entries fail the publish step. A separate `Sync landing` workflow remains for manual re-sync via `workflow_dispatch` or manually published releases. GitHub Pages deploys from `site/` via Actions.
+The tag workflow builds the DMG, creates a GitHub Release on `kwiats/switch-commit` from the matching `## [X.Y.Z]` section in root `CHANGELOG.md` (required), uploads that markdown as a Sparkle notes asset, regenerates `site/appcast.xml`, writes `site/version.txt`, syncs `site/index.html` changelog (from `CHANGELOG.md`) + download CTA, and uploads the DMG to Polar File Downloads when Polar secrets are configured. Missing changelog entries fail the publish step. A separate `Sync landing` workflow remains for manual re-sync via `workflow_dispatch` or manually published releases. GitHub Pages deploys from `site/` via Actions.
 
 Once the macOS job publishes the Release, two more jobs run in the same workflow and upload portable CLI binaries to that same Release via `Scripts/build-cli-release.sh` + `gh release upload --clobber`: a required `publish-linux-cli` job (`switch-commit-linux-x86_64` + `.sha256`) and an experimental, `continue-on-error` `publish-windows-cli` job (`switch-commit-windows-x86_64.exe` + `.sha256`). Neither job touches the macOS DMG, Polar sync, or landing-site steps. The app reads update metadata from:
 
